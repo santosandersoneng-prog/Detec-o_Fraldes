@@ -1,1 +1,58 @@
 # Detec-o_Fraldes
+# Detecção de Fraudes em Cartões de Crédito com Machine Learning
+
+Este projeto desenvolve um pipeline completo de ciência de dados para identificar transações financeiras fraudulentas, abrangendo análise exploratória, pré-processamento, comparação de algoritmos, ajuste de hiperparâmetros e explicabilidade com SHAP.
+
+---
+
+## 1. O Problema e o Impacto do Desbalanceamento
+
+Em problemas de detecção de fraude, a classe positiva (fraude) representa uma fração mínima do volume total de transações — neste conjunto de dados, aproximadamente **[X,XX%]** (cerca de 0,17% na base clássica). 
+
+Esse desbalanceamento extremo invalida métricas tradicionais como a **Acurácia**: um modelo que simplesmente classifica todas as transações como legítimas alcançaria mais de 99,8% de acurácia, mas falharia em 100% do seu objetivo real. Por isso, a avaliação deste projeto foca na **Curva Precision-Recall** e no equilíbrio entre:
+* **Recall (Revocação):** Capacidade de capturar o máximo de fraudes reais (evitando prejuízo financeiro direto).
+* **Precision (Precisão):** Capacidade de evitar falsos alarmes (evitando bloquear clientes legítimos).
+
+---
+
+## 2. Preparação dos Dados
+
+Para garantir a integridade estatística e evitar vazamento de dados (*data leakage*), foram aplicadas as seguintes etapas:
+* **Transformação Logarítmica (`np.log1p`):** Aplicada à variável de valor da transação (`Amount`) para suavizar valores extremos (*outliers*) e aproximar a distribuição da normalidade.
+* **Divisão Estratificada (`stratify=y`):** Separação entre treino (80%) e teste (20%) mantendo exatamente a mesma proporção rara de fraudes em ambos os conjuntos.
+* **Padronização (`StandardScaler`):** Ajustada (`fit`) exclusivamente nos dados de treino e aplicada aos dados de teste, garantindo que todas as variáveis fiquem na mesma escala.
+
+---
+
+## 3. Comparação entre os Modelos (Classe Fraude)
+
+Abaixo estão os resultados obtidos no conjunto de teste para a classe minoritária (Fraude = `1`) utilizando o limiar padrão (`0.5`):
+
+| Modelo | Precision | Recall | F1-Score | PR-AUC (Average Precision) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Regressão Logística (Baseline)** | [0.XX] | [0.XX] | [0.XX] | [0.XX] |
+| **Random Forest (`class_weight='balanced'`)** | [0.XX] | [0.XX] | [0.XX] | [0.XX] |
+| **XGBoost (`scale_pos_weight`)** | [0.XX] | [0.XX] | [0.XX] | [0.XX] |
+
+*(Resumo: O modelo **[Nome do melhor modelo]** apresentou o melhor equilíbrio entre captura de fraudes e controle de falsos positivos).*
+
+---
+
+## 4. Limiar de Decisão, Otimização e Explicabilidade (SHAP)
+
+* **Otimização via `GridSearchCV`:** Ao buscar hiperparâmetros com foco exclusivo em `recall`, o algoritmo selecionou `max_depth=5` e `n_estimators=100`.
+* **Ajuste do Limiar (`0.5` $\rightarrow$ `0.3`):** No conjunto de teste (56.962 transações, sendo 98 fraudes), o modelo ajustado atingiu:
+  * **Recall (Fraude):** **0.90** (capturou 88 de 98 fraudes reais).
+  * **Precision (Fraude):** **0.08** (F1-Score de **0.15**).
+  * **Análise de Trade-off:** A combinação de `class_weight='balanced'`, profundidade limitada (`max_depth=5`) e limiar reduzido para `0.3` tornou o modelo altamente sensível. Na prática, ele minimiza perdas financeiras diretas por fraude (apenas 10% passam), mas exige uma camada secundária de verificação (como autenticação em dois fatores ou revisão automatizada), pois gera cerca de 11 alertas falsos para cada fraude confirmada.
+* **Insights do SHAP:** A análise dos valores SHAP permitiu abrir a "caixa-preta" das decisões, identificando quais componentes principais (`V14`, `V10`, `V17`, `V12`, entre outros) e o valor logarítmico (`Log_Amount`) mais empurraram a probabilidade de cada transação acima do corte de `0.3`.
+
+
+---
+
+## 5. O que foi aprimorado em relação ao roteiro base (Expert)
+
+Além de reproduzir o fluxo proposto originalmente, este projeto implementou melhorias práticas de engenharia de Machine Learning:
+1. **[Ex: Prevenção rigorosa de Data Leakage]:** Encapsulamento do `StandardScaler` dentro de um `Pipeline` antes da validação cruzada (`GridSearchCV`), evitando que a média e o desvio padrão dos folds de validação contaminassem o treino.
+2. **[Ex: Tratamento de desbalanceamento no XGBoost]:** Adição do parâmetro `scale_pos_weight` calculado dinamicamente pela razão entre transações legítimas e fraudulentas, tornando a comparação com o Random Forest balanceado mais justa.
+3. **[Ex: Trade-off documentado]:** Inclusão da análise explícita de quantos falsos positivos extras foram gerados ao baixar o limiar para `0.3`, conectando a métrica técnica ao impacto no negócio.
