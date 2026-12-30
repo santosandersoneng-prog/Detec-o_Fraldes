@@ -26,17 +26,19 @@ Para garantir a integridade estatística e evitar vazamento de dados (*data leak
 
 ## 3. Comparação entre os Modelos (Classe Fraude)
 
-Abaixo estão os resultados obtidos no conjunto de teste para a classe minoritária (Fraude = `1`) utilizando o limiar padrão (`0.5`):
+Abaixo estão os resultados obtidos no conjunto de teste (56.962 transações, sendo 98 fraudes) para a classe minoritária (Fraude = `1`) utilizando o limiar padrão (`0.5`):
 
-| Modelo | Precision | Recall | F1-Score | PR-AUC (Average Precision) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Regressão Logística (Baseline)** | [0.XX] | [0.XX] | [0.XX] | [0.XX] |
-| **Random Forest (`class_weight='balanced'`)** | [0.XX] | [0.XX] | [0.XX] | [0.XX] |
-| **XGBoost (`scale_pos_weight`)** | [0.XX] | [0.XX] | [0.XX] | [0.XX] |
+| Modelo | Precision | Recall | F1-Score |
+| :--- | :---: | :---: | :---: |
+| **Regressão Logística (Baseline)** | 0.83 | 0.65 | 0.73 |
+| **Random Forest (`class_weight='balanced'`)** | 0.96 | 0.76 | 0.85 |
+| **XGBoost (`scale_pos_weight`)** | 0.88 | 0.84 | 0.86 |
 
-*(Resumo: O modelo **[Nome do melhor modelo]** apresentou o melhor equilíbrio entre captura de fraudes e controle de falsos positivos).*
+**Análise Comparativa:**
+* **Regressão Logística:** Serviu como linha de base (*baseline*) sólida em precisão (0.83), mas deixou passar 35% das fraudes reais (Recall de 0.65).
+* **Random Forest:** Obteve a maior precisão entre todos os algoritmos (**0.96**), gerando pouquíssimos alarmes falsos e capturando 76% das fraudes.
+* **XGBoost:** Apresentou o melhor equilíbrio geral (**F1-Score de 0.86**) e a maior taxa de captura no limiar padrão (**Recall de 0.84**, detectando ~82 das 98 fraudes) mantendo alta precisão (0.88).
 
----
 
 ## 4. Limiar de Decisão, Otimização e Explicabilidade (SHAP)
 
