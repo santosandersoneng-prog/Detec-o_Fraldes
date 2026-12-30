@@ -7,13 +7,12 @@ Este projeto desenvolve um pipeline completo de ciência de dados para identific
 
 ## 1. O Problema e o Impacto do Desbalanceamento
 
-Em problemas de detecção de fraude, a classe positiva (fraude) representa uma fração mínima do volume total de transações — neste conjunto de dados, aproximadamente **[X,XX%]** (cerca de 0,17% na base clássica). 
+Em problemas de detecção de fraude, a classe positiva (fraude) representa uma fração mínima do volume total de transações — neste conjunto de dados, aproximadamente **0,17%** (98 fraudes contra 56.864 transações legítimas na amostra de teste de 56.962 registros).
 
-Esse desbalanceamento extremo invalida métricas tradicionais como a **Acurácia**: um modelo que simplesmente classifica todas as transações como legítimas alcançaria mais de 99,8% de acurácia, mas falharia em 100% do seu objetivo real. Por isso, a avaliação deste projeto foca na **Curva Precision-Recall** e no equilíbrio entre:
+Esse desbalanceamento extremo invalida métricas tradicionais como a **Acurácia**: como visto nos relatórios, todos os modelos atingiram **1.00 (99,8%+)** de acurácia, pois um modelo que simplesmente classificasse todas as transações como legítimas já acertaria quase tudo, falhando em 100% do objetivo de negócio. Por isso, a avaliação deste projeto foca na **Curva Precision-Recall** e no equilíbrio entre:
 * **Recall (Revocação):** Capacidade de capturar o máximo de fraudes reais (evitando prejuízo financeiro direto).
-* **Precision (Precisão):** Capacidade de evitar falsos alarmes (evitando bloquear clientes legítimos).
+* **Precision (Precisão):** Capacidade de evitar falsos alarmes (evitando bloquear cartões de clientes legítimos).
 
----
 
 ## 2. Preparação dos Dados
 
